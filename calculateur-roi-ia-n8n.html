@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>n8n + Ollama Self-Hosted ROI Calculator — Stop Paying Zapier & OpenAI Bills</title>
+  <meta name="description" content="Calculate how much you save every year by migrating Zapier/Make tasks and OpenAI API calls to self-hosted n8n + local Ollama." />
+  <style>
+    :root { --bg:#0b1120; --card:#111827; --ink:#f8fafc; --muted:#94a3b8; --accent:#22c55e; --border:#1f2937; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+    .wrap { max-width:880px; margin:0 auto; padding:32px 18px 64px; }
+    h1 { font-size:clamp(1.6rem,3vw,2.2rem); margin:0 0 8px; }
+    .sub { color:var(--muted); margin:0 0 24px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; }
+    label { display:flex; justify-content:space-between; font-size:.9rem; color:var(--muted); margin-bottom:8px; }
+    label strong { color:var(--ink); }
+    input[type=range] { width:100%; accent-color:var(--accent); margin-bottom:18px; }
+    .big { font-size:2.3rem; font-weight:800; color:var(--accent); margin:8px 0; }
+    .row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:.95rem; }
+    .cta { margin-top:24px; display:flex; flex-wrap:wrap; gap:12px; }
+    .btn { display:inline-block; background:var(--accent); color:#052e16; font-weight:700; padding:12px 18px; border-radius:10px; text-decoration:none; }
+    .btn-sec { background:#1f2937; color:#f8fafc; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Self-Hosted AI &amp; n8n ROI Calculator</h1>
+    <p class="sub">See how much you save annually by replacing Zapier/Make + OpenAI API bills with self-hosted n8n + local Ollama.</p>
+
+    <div class="grid">
+      <div class="card">
+        <label>Monthly Automation Tasks (Zapier/Make) <strong id="vTasks">20,000</strong></label>
+        <input id="tasks" type="range" min="1000" max="100000" step="1000" value="20000" />
+
+        <label>Monthly LLM API Calls (Summaries, Routing) <strong id="vLlm">10,000</strong></label>
+        <input id="llm" type="range" min="500" max="50000" step="500" value="10000" />
+
+        <label>Local Offload Ratio via Ollama (%) <strong id="vOffload">85%</strong></label>
+        <input id="offload" type="range" min="30" max="100" step="5" value="85" />
+
+        <label>Self-Host Infra Cost ($/mo, $0 for old laptop) <strong id="vInfra">$0</strong></label>
+        <input id="infra" type="range" min="0" max="20" step="1" value="0" />
+      </div>
+
+      <div class="card">
+        <div style="color:var(--muted);font-size:.9rem;">Estimated Annual Savings</div>
+        <div id="annualSave" class="big">$1,896 / yr</div>
+        <div class="row"><span>Cloud Automation (Zapier est.)</span><strong id="cAuto">$129/mo</strong></div>
+        <div class="row"><span>Cloud LLM API (est.)</span><strong id="cLlm">$45/mo</strong></div>
+        <div class="row"><span>Self-Hosted n8n + Ollama</span><strong id="cSelf">$16/mo</strong></div>
+        <div class="row"><span>Monthly Net Savings</span><strong id="mSave" style="color:var(--accent)">$158/mo</strong></div>
+      </div>
+    </div>
+
+    <div class="cta">
+      <a class="btn" href="https://redabuzz.gumroad.com/l/zero-cost-ai-stack" target="_blank" rel="noopener">Get the Zero-Cost AI Stack ($29) →</a>
+      <a class="btn btn-sec" href="https://redabuzz.gumroad.com/l/free-n8n-ollama-starter" target="_blank" rel="noopener">Download Free $0 Starter Kit (3 Workflows)</a>
+      <a class="btn btn-sec" href="https://redabuzz.gumroad.com/l/complete-ai-factory-bundle" target="_blank" rel="noopener">Complete AI Factory Bundle ($69)</a>
+    </div>
+  </div>
+
+  <script>
+    function calc() {
+      const tasks = Number(document.getElementById('tasks').value);
+      const llm = Number(document.getElementById('llm').value);
+      const offload = Number(document.getElementById('offload').value) / 100;
+      const infra = Number(document.getElementById('infra').value);
+      document.getElementById('vTasks').textContent = tasks.toLocaleString();
+      document.getElementById('vLlm').textContent = llm.toLocaleString();
+      document.getElementById('vOffload').textContent = Math.round(offload * 100) + '%';
+      document.getElementById('vInfra').textContent = '$' + infra;
+
+      const cloudAuto = Math.round(29 + (tasks / 1000) * 5);
+      const cloudLlm = Math.round((llm / 1000) * 4.5);
+      const selfCost = Math.round(infra + cloudLlm * (1 - offload));
+      const mSave = Math.max(0, cloudAuto + cloudLlm - selfCost);
+      document.getElementById('cAuto').textContent = '$' + cloudAuto + '/mo';
+      document.getElementById('cLlm').textContent = '$' + cloudLlm + '/mo';
+      document.getElementById('cSelf').textContent = '$' + selfCost + '/mo';
+      document.getElementById('mSave').textContent = '$' + mSave + '/mo';
+      document.getElementById('annualSave').textContent = '$' + (mSave * 12).toLocaleString() + ' / yr';
+    }
+    ['tasks', 'llm', 'offload', 'infra'].forEach(id => document.getElementById(id).addEventListener('input', calc));
+    calc();
+  </script>
+</body>
+</html>

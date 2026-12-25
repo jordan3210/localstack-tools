@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulateur Charges de Copropriété Maroc (Loi 18-00) — Gratuit</title>
+  <meta name="description" content="Calculez gratuitement la répartition des charges de copropriété au Maroc selon les tantièmes (Loi 18-00), générez vos appels de fonds en MAD et exportez en CSV." />
+  <style>
+    :root { --bg:#f8fafc; --card:#fff; --ink:#0f172a; --muted:#475569; --accent:#0f766e; --accent2:#115e59; --border:#e2e8f0; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+    .wrap { max-width:960px; margin:0 auto; padding:28px 18px 60px; }
+    header { margin-bottom:24px; }
+    h1 { font-size:clamp(1.5rem,3vw,2.1rem); margin:0 0 8px; }
+    .sub { color:var(--muted); margin:0; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin:20px 0; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; box-shadow:0 1px 2px rgba(15,23,42,.04); }
+    label { display:block; font-size:.85rem; font-weight:600; color:var(--muted); margin-bottom:6px; }
+    input, select { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-size:1rem; }
+    table { width:100%; border-collapse:collapse; margin-top:12px; }
+    th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--border); font-size:.95rem; }
+    th { font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+    .num { text-align:right; font-variant-numeric:tabular-nums; }
+    .btn { display:inline-flex; align-items:center; gap:6px; background:var(--accent); color:#fff; border:none; border-radius:9px; padding:10px 16px; font-weight:600; cursor:pointer; text-decoration:none; }
+    .btn:hover { background:var(--accent2); }
+    .btn-sec { background:#fff; color:var(--ink); border:1px solid var(--border); }
+    .btn-sec:hover { background:#f1f5f9; }
+    .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+    .kpi { font-size:1.5rem; font-weight:700; color:var(--accent); }
+    .cta { margin-top:26px; background:linear-gradient(135deg,#0f766e,#134e4a); color:#fff; border-radius:16px; padding:22px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; }
+    .cta h2 { margin:0 0 6px; font-size:1.25rem; }
+    .cta p { margin:0; opacity:.92; max-width:560px; }
+    .cta .btn { background:#fff; color:#0f766e; }
+    .del { background:none; border:none; color:#dc2626; cursor:pointer; font-weight:700; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Simulateur de Charges de Copropriété — Maroc (Loi 18-00)</h1>
+      <p class="sub">Calculez instantanément la quote-part de chaque appartement en MAD selon les tantièmes, puis exportez votre tableau d'appel de fonds.</p>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <label for="budget">Budget annuel global (MAD)</label>
+        <input id="budget" type="number" min="0" step="500" value="120000" />
+      </div>
+      <div class="card">
+        <label for="freq">Fréquence d'appel de fonds</label>
+        <select id="freq">
+          <option value="12">Mensuel (12 / an)</option>
+          <option value="4" selected>Trimestriel (4 / an)</option>
+          <option value="1">Annuel (1 / an)</option>
+        </select>
+      </div>
+      <div class="card">
+        <label>Total des tantièmes saisis</label>
+        <div id="totTantiemes" class="kpi">1 000</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>Répartition par lot</strong>
+      <table>
+        <thead>
+          <tr><th>Lot / Appartement</th><th>Propriétaire</th><th class="num">Tantièmes</th><th class="num">Part (%)</th><th class="num">Annuel (MAD)</th><th class="num">Par échéance (MAD)</th><th></th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="actions">
+        <button class="btn btn-sec" id="addLot">+ Ajouter un lot</button>
+        <button class="btn" id="exportCsv">Exporter en CSV</button>
+        <button class="btn btn-sec" onclick="window.print()">Imprimer / PDF</button>
+      </div>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h2>Vous gérez une résidence ou un syndic au Maroc ?</h2>
+        <p>Automatisez les cotisations, reçus PDF, relances, bilan financier et espace résident mobile dès <strong>149 MAD/mois</strong> avec <strong>Syndic V2</strong> (essai gratuit 14 jours).</p>
+      </div>
+      <a class="btn" href="https://ending-microphone-wellington-presently.trycloudflare.com" target="_blank" rel="noopener">Tester Syndic V2 gratuitement →</a>
+    </section>
+  </div>
+
+  <script>
+    let lots = [
+      { lot: "Appt 1 (RDC)", owner: "Copropriétaire A", t: 180 },
+      { lot: "Appt 2 (1er)", owner: "Copropriétaire B", t: 220 },
+      { lot: "Appt 3 (2e)", owner: "Copropriétaire C", t: 200 },
+      { lot: "Appt 4 (3e)", owner: "Copropriétaire D", t: 200 },
+      { lot: "Appt 5 (4e)", owner: "Copropriétaire E", t: 200 },
+    ];
+    const fmt = n => new Intl.NumberFormat('fr-MA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+    function render() {
+      const budget = Math.max(0, Number(document.getElementById('budget').value) || 0);
+      const freq = Number(document.getElementById('freq').value) || 4;
+      const totT = lots.reduce((s, l) => s + (Number(l.t) || 0), 0) || 1;
+      document.getElementById('totTantiemes').textContent = new Intl.NumberFormat('fr-MA').format(totT);
+      const tbody = document.getElementById('rows');
+      tbody.innerHTML = '';
+      lots.forEach((l, i) => {
+        const share = (Number(l.t) || 0) / totT;
+        const annual = budget * share;
+        const per = annual / freq;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><input value="${l.lot}" data-i="${i}" data-k="lot"></td>
+          <td><input value="${l.owner}" data-i="${i}" data-k="owner"></td>
+          <td class="num"><input type="number" min="0" value="${l.t}" data-i="${i}" data-k="t" style="max-width:100px;text-align:right"></td>
+          <td class="num">${(share*100).toFixed(2)}%</td>
+          <td class="num">${fmt(annual)}</td>
+          <td class="num"><strong>${fmt(per)}</strong></td>
+          <td><button class="del" data-del="${i}" title="Supprimer">×</button></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+    document.addEventListener('input', e => {
+      if (e.target.dataset && e.target.dataset.k) {
+        const i = Number(e.target.dataset.i);
+        lots[i][e.target.dataset.k] = e.target.dataset.k === 't' ? Number(e.target.value) : e.target.value;
+        render();
+      } else if (e.target.id === 'budget' || e.target.id === 'freq') render();
+    });
+    document.addEventListener('click', e => {
+      if (e.target.dataset && e.target.dataset.del !== undefined) {
+        lots.splice(Number(e.target.dataset.del), 1); render();
+      }
+    });
+    document.getElementById('addLot').onclick = () => { lots.push({ lot: `Appt ${lots.length+1}`, owner: 'Nouveau', t: 100 }); render(); };
+    document.getElementById('exportCsv').onclick = () => {
+      const budget = Math.max(0, Number(document.getElementById('budget').value) || 0);
+      const freq = Number(document.getElementById('freq').value) || 4;
+      const totT = lots.reduce((s, l) => s + (Number(l.t) || 0), 0) || 1;
+      const lines = ['Lot;Proprietaire;Tantiemes;Part_Pct;Annuel_MAD;Echeance_MAD'];
+      lots.forEach(l => {
+        const s = (Number(l.t)||0)/totT;
+        lines.push(`${l.lot};${l.owner};${l.t};${(s*100).toFixed(2)};${(budget*s).toFixed(2)};${((budget*s)/freq).toFixed(2)}`);
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'charges-copropriete-maroc.csv'; a.click();
+    };
+    render();
+  </script>
+</body>
+</html>
